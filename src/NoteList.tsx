@@ -67,7 +67,10 @@ export function NoteList({
         </Col>
         <Col xs="auto">
           <Stack gap={2} direction="horizontal">
-            <Link to="/new">
+            <Link
+              to="/new"
+              state={{ initialTitle: title, initialTags: selectedTags }}
+            >
               <Button variant="primary">Create</Button>
             </Link>
             <Button
