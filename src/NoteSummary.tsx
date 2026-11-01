@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Alert, Button, Spinner } from "react-bootstrap"
+import ReactMarkdown from "react-markdown"
 import type { Note } from "./App"
 
 type NoteSummaryProps = {
@@ -124,9 +125,7 @@ export function NoteSummary({ note }: NoteSummaryProps) {
           </Alert.Heading>
           <p className="mb-0">Review this summary before using it.</p>
           <hr />
-          <p className="mb-0" style={{ whiteSpace: "pre-wrap" }}>
-            {summary}
-          </p>
+          <ReactMarkdown>{summary}</ReactMarkdown>
         </Alert>
       )}
     </section>
