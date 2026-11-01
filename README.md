@@ -1,7 +1,3 @@
-## Architecture
-
-Originally based on a frontend React UI concept, I developed this into a full-stack application by building a custom Express.js/Node REST API. The backend is deployed on Render via infrastructure-as-code (`render.yaml`) and integrates a custom AI summarization engine (`server/ai.js`) backed by test coverage (`server/app.test.js`).
-
 # Note Taking App
 
 A browser-based notes app built with React, TypeScript, and Vite. It supports Markdown notes, tags, search, and user-triggered AI summaries. Notes remain in the current browser's local storage; they are not synced to an account or stored on the server.
@@ -11,6 +7,10 @@ A browser-based notes app built with React, TypeScript, and Vite. It supports Ma
 [Open the Note Taking App](https://note-taking-app-jyr7.onrender.com)
 
 The free Render service may spin down when idle, so the first request after a period of inactivity can take longer. Notes are stored in your browser and are not synced between devices.
+
+## Architecture
+
+The application uses a React and TypeScript frontend with an Express/Node.js REST API. The API is deployed on Render using the Blueprint configuration in `render.yaml` and provides AI-powered note summarization. Automated tests cover the API request flow and error handling.
 
 ## Requirements
 
