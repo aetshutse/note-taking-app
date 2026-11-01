@@ -8,6 +8,10 @@ A browser-based notes app built with React, TypeScript, and Vite. It supports Ma
 
 The free Render service may spin down when idle, so the first request after a period of inactivity can take longer. Notes are stored in your browser and are not synced between devices.
 
+## Demo
+
+![Short demo of the note-taking app](docs/demo.gif)
+
 ## Architecture
 
 The application uses a React and TypeScript frontend with an Express/Node.js REST API. The API is deployed on Render using the Blueprint configuration in `render.yaml` and provides AI-powered note summarization. Automated tests cover the API request flow and error handling.
