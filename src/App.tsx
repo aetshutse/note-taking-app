@@ -104,6 +104,7 @@ function App() {
             <NoteList
               notes={notesWithTags}
               availableTags={tags}
+              onAddTag={addTag}
               onUpdateTag={updateTag}
               onDeleteTag={deleteTag}
             />

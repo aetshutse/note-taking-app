@@ -10,8 +10,9 @@ import {
   Stack,
 } from "react-bootstrap"
 import { Link } from "react-router-dom"
-import ReactSelect from "react-select"
+import CreatableReactSelect from "react-select/creatable"
 import type { Tag } from "./App"
+import { v4 as uuidV4 } from "uuid"
 import styles from "./NoteList.module.css"
 import { selectTheme } from "./selectTheme"
 
@@ -24,6 +25,7 @@ type SimplifiedNote = {
 type NoteListProps = {
   availableTags: Tag[]
   notes: SimplifiedNote[]
+  onAddTag: (tag: Tag) => void
   onDeleteTag: (id: string) => void
   onUpdateTag: (id: string, label: string) => void
 }
@@ -39,12 +41,33 @@ type EditTagsModalProps = {
 export function NoteList({
   availableTags,
   notes,
+  onAddTag,
   onUpdateTag,
   onDeleteTag,
 }: NoteListProps) {
   const [selectedTags, setSelectedTags] = useState<Tag[]>([])
   const [title, setTitle] = useState("")
   const [editTagsModalIsOpen, setEditTagsModalIsOpen] = useState(false)
+
+  function handleCreateTag(label: string) {
+    const normalizedLabel = label.trim()
+    if (normalizedLabel.length === 0) return
+
+    const existingTag = availableTags.find(
+      tag => tag.label.trim().toLowerCase() === normalizedLabel.toLowerCase(),
+    )
+    const tag = existingTag ?? { id: uuidV4(), label: normalizedLabel }
+
+    if (existingTag == null) {
+      onAddTag(tag)
+    }
+
+    setSelectedTags(previous =>
+      previous.some(selectedTag => selectedTag.id === tag.id)
+        ? previous
+        : [...previous, tag],
+    )
+  }
 
   const filteredNotes = useMemo(() => {
     return notes.filter(note => {
@@ -97,8 +120,9 @@ export function NoteList({
           <Col>
             <Form.Group controlId="tags">
               <Form.Label>Tags</Form.Label>
-              <ReactSelect
+              <CreatableReactSelect
                 theme={selectTheme}
+                onCreateOption={handleCreateTag}
                 value={selectedTags.map(tag => {
                   return { label: tag.label, value: tag.id }
                 })}
