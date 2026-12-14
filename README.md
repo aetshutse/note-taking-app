@@ -1,16 +1,10 @@
 # Note Taking App
 
+<p align="center">
+  <img src="docs/demo.gif" alt="Short demo of the note-taking app" />
+</p>
+
 A browser-based notes app built with React, TypeScript, and Vite. It supports Markdown notes, tags, search, and user-triggered AI summaries. Notes remain in the current browser's local storage; they are not synced to an account or stored on the server.
-
-## Live demo
-
-[Open the Note Taking App](https://note-taking-app-jyr7.onrender.com)
-
-The free Render service may spin down when idle, so the first request after a period of inactivity can take longer. Notes are stored in your browser and are not synced between devices.
-
-## Demo
-
-![Short demo of the note-taking app](docs/demo.gif)
 
 ## Architecture
 
@@ -76,4 +70,4 @@ npm run lint
 npm run build
 ```
 
-The API tests use a local mock and do not need a provider key or make paid model requests. See [PROJECT_GUIDE.md](./PROJECT_GUIDE.md) for the app architecture and data flow.
+The API tests use a local mock and do not need a provider key or make paid model requests. See [PROJECT_GUIDE.md](./docs/PROJECT_GUIDE.md) for the app architecture and data flow.
