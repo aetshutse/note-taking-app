@@ -66,7 +66,7 @@ const EMPTY_TITLES: Record<NoteView, string> = {
 }
 
 const EMPTY_DESCRIPTIONS: Record<NoteView, string> = {
-  all: "Use Create above to write your first Markdown note. Notes stay in this browser.",
+  all: "Use New Note above to write your first Markdown note. Notes stay in this browser.",
   favourites: "Star important notes from All Notes or a note detail view to pin them here.",
   deleted: "Notes you delete move here first so you can restore them or remove them permanently.",
 }
@@ -121,31 +121,33 @@ export function NoteList({
     <>
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <h1>{VIEW_TITLES[view]}</h1>
-        <Stack gap={2} direction="horizontal">
-          {view === "deleted" && notes.length > 0 && (
+        {view === "all" && (
+          <Stack gap={2} direction="horizontal">
+            <Link
+              to="/new"
+              state={{ initialTitle: title, initialTags: selectedTags }}
+              className="btn btn-primary"
+            >
+              New Note
+            </Link>
             <Button
               type="button"
-              onClick={onEmptyDeletedNotes}
-              variant="outline-danger"
+              onClick={onOpenEditTags}
+              variant="outline-secondary"
             >
-              Empty Deleted
+              Edit Tags
             </Button>
-          )}
-          <Link
-            to="/new"
-            state={{ initialTitle: title, initialTags: selectedTags }}
-            className="btn btn-primary"
-          >
-            Create
-          </Link>
+          </Stack>
+        )}
+        {view === "deleted" && notes.length > 0 && (
           <Button
             type="button"
-            onClick={onOpenEditTags}
-            variant="outline-secondary"
+            onClick={onEmptyDeletedNotes}
+            variant="outline-danger"
           >
-            Edit Tags
+            Empty Deleted
           </Button>
-        </Stack>
+        )}
       </div>
 
       <section aria-label="Filter notes" className="filter-bar mb-4">
