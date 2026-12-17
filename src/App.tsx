@@ -219,7 +219,6 @@ function App() {
                 onClick={() => setSidebarOpen(false)}
               >
                 <span className="sidebar-item-label">All Notes</span>
-                <span className="sidebar-count">{activeNotes.length}</span>
               </Link>
               <Link
                 to="/favourites"
@@ -227,7 +226,6 @@ function App() {
                 onClick={() => setSidebarOpen(false)}
               >
                 <span className="sidebar-item-label">Favourite Notes</span>
-                <span className="sidebar-count">{favouriteNotes.length}</span>
               </Link>
               <Link
                 to="/deleted"
@@ -235,7 +233,6 @@ function App() {
                 onClick={() => setSidebarOpen(false)}
               >
                 <span className="sidebar-item-label">Deleted Notes</span>
-                <span className="sidebar-count">{deletedNotes.length}</span>
               </Link>
             </nav>
           </div>

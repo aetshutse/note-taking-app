@@ -265,14 +265,6 @@ h1,
   white-space: nowrap;
 }
 
-.sidebar-count {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-  flex-shrink: 0;
-}
-
 .app-main {
   flex: 1;
   min-width: 0;

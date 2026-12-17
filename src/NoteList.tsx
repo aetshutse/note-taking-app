@@ -86,8 +86,6 @@ export function NoteList({
 }: NoteListProps) {
   const [title, setTitle] = useState("")
 
-  const hasActiveFilters = title.trim().length > 0 || selectedTags.length > 0
-
   function handleCreateTag(label: string) {
     const normalizedLabel = label.trim()
     if (normalizedLabel.length === 0) return
@@ -119,17 +117,10 @@ export function NoteList({
     })
   }, [title, selectedTags, notes])
 
-  const countLabel = hasActiveFilters
-    ? `${filteredNotes.length} of ${notes.length} ${notes.length === 1 ? "note" : "notes"}`
-    : `${notes.length} ${notes.length === 1 ? "note" : "notes"}`
-
   return (
     <>
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-        <div className="d-flex align-items-baseline gap-3">
-          <h1>{VIEW_TITLES[view]}</h1>
-          <span className="mono-meta">{countLabel}</span>
-        </div>
+        <h1>{VIEW_TITLES[view]}</h1>
         <Stack gap={2} direction="horizontal">
           {view === "deleted" && notes.length > 0 && (
             <Button
