@@ -77,6 +77,7 @@ export const selectStyles: StylesConfig<
   }),
   menu: base => ({
     ...base,
+    zIndex: 15,
     backgroundColor: "#fdffff",
     border: "1px solid #e8e4e0",
     borderRadius: "8px",
