@@ -22,6 +22,35 @@ async function startServer(app) {
   }
 }
 
+describe("GET /api/health & unknown API routes", () => {
+  let server
+
+  before(async () => {
+    server = await startServer(createApp())
+  })
+
+  after(async () => {
+    await server.close()
+  })
+
+  it("returns ok health status without exposing x-powered-by", async () => {
+    const response = await fetch(`${server.url}/api/health`)
+
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get("x-powered-by"), null)
+    assert.deepEqual(await response.json(), { status: "ok" })
+  })
+
+  it("returns JSON 404 for unknown /api endpoints even in API-only mode", async () => {
+    const response = await fetch(`${server.url}/api/does-not-exist`)
+
+    assert.equal(response.status, 404)
+    assert.deepEqual(await response.json(), {
+      error: "API endpoint not found.",
+    })
+  })
+})
+
 describe("POST /api/summarize", () => {
   let server
 

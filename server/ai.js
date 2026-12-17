@@ -10,9 +10,9 @@ export class AIConfigurationError extends Error {
 }
 
 export async function summarizeNote({ title, markdown }) {
-  const apiKey = process.env.AI_KEY
-  const model = process.env.AI_MODEL
-  const baseURL = process.env.AI_URL || DEFAULT_AI_URL
+  const apiKey = process.env.AI_KEY?.trim()
+  const model = process.env.AI_MODEL?.trim()
+  const baseURL = process.env.AI_URL?.trim() || DEFAULT_AI_URL
 
   if (!apiKey || !model) {
     throw new AIConfigurationError("AI_KEY and AI_MODEL must be configured")

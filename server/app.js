@@ -18,6 +18,7 @@ export function createApp({
 } = {}) {
   const app = express()
 
+  app.disable("x-powered-by")
   app.set("trust proxy", 1)
   app.use(express.json({ limit: "64kb" }))
 
@@ -80,15 +81,18 @@ export function createApp({
     }
   })
 
+  app.use("/api", (_request, response) => {
+    response.status(404).json({ error: "API endpoint not found." })
+  })
+
   if (serveFrontend) {
     if (!existsSync(INDEX_FILE)) {
-      throw new Error("Production frontend not found. Run npm run build before npm start.")
+      throw new Error(
+        "Production frontend not found. Run npm run build before npm start.",
+      )
     }
 
     app.use(express.static(DIST_DIRECTORY))
-    app.use("/api", (_request, response) => {
-      response.status(404).json({ error: "API endpoint not found." })
-    })
     app.get("/{*path}", (_request, response, next) => {
       response.sendFile(INDEX_FILE, error => {
         if (error) next(error)
@@ -102,7 +106,9 @@ export function createApp({
     }
 
     if (error.type === "entity.parse.failed") {
-      return response.status(400).json({ error: "Request body must be valid JSON." })
+      return response
+        .status(400)
+        .json({ error: "Request body must be valid JSON." })
     }
 
     console.error("Unhandled API error.")
