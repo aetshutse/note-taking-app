@@ -15,6 +15,10 @@ import { EditTagsModal, NoteList } from "./NoteList"
 import { NoteLayout } from "./NoteLayout"
 import { Note } from "./Note"
 import { EditNote } from "./EditNote"
+import logoIcon from "./assets/icons/logo.png"
+import allNotesIcon from "./assets/icons/all-notes.png"
+import favouriteNotesIcon from "./assets/icons/favourite-notes.png"
+import deletedNotesIcon from "./assets/icons/deleted-notes.png"
 
 export type Note = {
   id: string
@@ -194,7 +198,13 @@ function App() {
             className="app-brand"
             onClick={() => setSidebarOpen(false)}
           >
-            <span className="app-brand-mark" aria-hidden="true" />
+            <img
+              src={logoIcon}
+              alt=""
+              className="app-brand-logo"
+              width={24}
+              height={24}
+            />
             <span>Notes</span>
           </Link>
         </div>
@@ -218,6 +228,13 @@ function App() {
                 className={`sidebar-item ${location.pathname === "/" ? "sidebar-item-active" : ""}`}
                 onClick={() => setSidebarOpen(false)}
               >
+                <img
+                  src={allNotesIcon}
+                  alt=""
+                  className="sidebar-icon"
+                  width={20}
+                  height={20}
+                />
                 <span className="sidebar-item-label">All Notes</span>
               </Link>
               <Link
@@ -225,6 +242,13 @@ function App() {
                 className={`sidebar-item ${location.pathname === "/favourites" ? "sidebar-item-active" : ""}`}
                 onClick={() => setSidebarOpen(false)}
               >
+                <img
+                  src={favouriteNotesIcon}
+                  alt=""
+                  className="sidebar-icon"
+                  width={20}
+                  height={20}
+                />
                 <span className="sidebar-item-label">Favourite Notes</span>
               </Link>
               <Link
@@ -232,6 +256,13 @@ function App() {
                 className={`sidebar-item ${location.pathname === "/deleted" ? "sidebar-item-active" : ""}`}
                 onClick={() => setSidebarOpen(false)}
               >
+                <img
+                  src={deletedNotesIcon}
+                  alt=""
+                  className="sidebar-icon"
+                  width={20}
+                  height={20}
+                />
                 <span className="sidebar-item-label">Deleted Notes</span>
               </Link>
             </nav>

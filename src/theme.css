@@ -159,12 +159,12 @@ h1,
   color: var(--accent-primary);
 }
 
-.app-brand-mark {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background-color: var(--accent-primary);
-  display: inline-block;
+.app-brand-logo {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
 }
 
 .sidebar-toggle-btn {
@@ -224,8 +224,8 @@ h1,
 
 .sidebar-item {
   width: 100%;
-  min-height: 36px;
-  padding: 6px 12px;
+  min-height: 38px;
+  padding: 7px 12px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
@@ -236,11 +236,19 @@ h1,
   text-decoration: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 10px;
   cursor: pointer;
   transition: background-color var(--transition-fast),
     color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.sidebar-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
 }
 
 .sidebar-item:hover {
