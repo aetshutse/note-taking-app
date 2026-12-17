@@ -7,19 +7,29 @@ import { v4 as uuidV4 } from "uuid"
 import styles from "./NoteList.module.css"
 import { selectStyles, selectTheme } from "./selectTheme"
 
+type NoteView = "all" | "favourites" | "deleted"
+
 type SimplifiedNote = {
   tags: Tag[]
   title: string
   id: string
   markdown?: string
+  isFavorite: boolean
+  isDeleted: boolean
 }
 
 type NoteListProps = {
+  view: NoteView
   availableTags: Tag[]
   notes: SimplifiedNote[]
+  selectedTags: Tag[]
+  onSelectedTagsChange: (tags: Tag[]) => void
   onAddTag: (tag: Tag) => void
-  onDeleteTag: (id: string) => void
-  onUpdateTag: (id: string, label: string) => void
+  onOpenEditTags: () => void
+  onToggleFavorite: (id: string) => void
+  onRestoreNote: (id: string) => void
+  onPermanentDeleteNote: (id: string) => void
+  onEmptyDeletedNotes: () => void
 }
 
 type EditTagsModalProps = {
@@ -43,16 +53,38 @@ function toPlainExcerpt(markdown?: string): string {
     .trim()
 }
 
+const VIEW_TITLES: Record<NoteView, string> = {
+  all: "All Notes",
+  favourites: "Favourite Notes",
+  deleted: "Deleted Notes",
+}
+
+const EMPTY_TITLES: Record<NoteView, string> = {
+  all: "No notes yet",
+  favourites: "No favourite notes",
+  deleted: "No deleted notes",
+}
+
+const EMPTY_DESCRIPTIONS: Record<NoteView, string> = {
+  all: "Use Create above to write your first Markdown note. Notes stay in this browser.",
+  favourites: "Star important notes from All Notes or a note detail view to pin them here.",
+  deleted: "Notes you delete move here first so you can restore them or remove them permanently.",
+}
+
 export function NoteList({
+  view,
   availableTags,
   notes,
+  selectedTags,
+  onSelectedTagsChange,
   onAddTag,
-  onUpdateTag,
-  onDeleteTag,
+  onOpenEditTags,
+  onToggleFavorite,
+  onRestoreNote,
+  onPermanentDeleteNote,
+  onEmptyDeletedNotes,
 }: NoteListProps) {
-  const [selectedTags, setSelectedTags] = useState<Tag[]>([])
   const [title, setTitle] = useState("")
-  const [editTagsModalIsOpen, setEditTagsModalIsOpen] = useState(false)
 
   const hasActiveFilters = title.trim().length > 0 || selectedTags.length > 0
 
@@ -69,11 +101,9 @@ export function NoteList({
       onAddTag(tag)
     }
 
-    setSelectedTags(previous =>
-      previous.some(selectedTag => selectedTag.id === tag.id)
-        ? previous
-        : [...previous, tag],
-    )
+    if (!selectedTags.some(selectedTag => selectedTag.id === tag.id)) {
+      onSelectedTagsChange([...selectedTags, tag])
+    }
   }
 
   const filteredNotes = useMemo(() => {
@@ -95,37 +125,42 @@ export function NoteList({
 
   return (
     <>
-      <Row className="align-items-center mb-4 g-3">
-        <Col>
-          <div className="d-flex align-items-baseline gap-3">
-            <h1>All Notes</h1>
-            <span className="mono-meta">{countLabel}</span>
-          </div>
-        </Col>
-        <Col xs="auto">
-          <Stack gap={2} direction="horizontal">
-            <Link
-              to="/new"
-              state={{ initialTitle: title, initialTags: selectedTags }}
-              className="btn btn-primary"
-            >
-              Create
-            </Link>
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div className="d-flex align-items-baseline gap-3">
+          <h1>{VIEW_TITLES[view]}</h1>
+          <span className="mono-meta">{countLabel}</span>
+        </div>
+        <Stack gap={2} direction="horizontal">
+          {view === "deleted" && notes.length > 0 && (
             <Button
               type="button"
-              onClick={() => setEditTagsModalIsOpen(true)}
-              variant="outline-secondary"
+              onClick={onEmptyDeletedNotes}
+              variant="outline-danger"
             >
-              Edit Tags
+              Empty Deleted
             </Button>
-          </Stack>
-        </Col>
-      </Row>
+          )}
+          <Link
+            to="/new"
+            state={{ initialTitle: title, initialTags: selectedTags }}
+            className="btn btn-primary"
+          >
+            Create
+          </Link>
+          <Button
+            type="button"
+            onClick={onOpenEditTags}
+            variant="outline-secondary"
+          >
+            Edit Tags
+          </Button>
+        </Stack>
+      </div>
 
-      <section aria-label="Filter notes" className="mb-4">
+      <section aria-label="Filter notes" className="filter-bar mb-4">
         <Form onSubmit={e => e.preventDefault()}>
           <Row className="g-3">
-            <Col xs={12} md={6}>
+            <Col xs={12} sm={6}>
               <Form.Group controlId="title">
                 <Form.Label>Filter by title</Form.Label>
                 <Form.Control
@@ -136,7 +171,7 @@ export function NoteList({
                 />
               </Form.Group>
             </Col>
-            <Col xs={12} md={6}>
+            <Col xs={12} sm={6}>
               <Form.Group controlId="tags">
                 <Form.Label>Filter by tags</Form.Label>
                 <CreatableReactSelect
@@ -154,7 +189,7 @@ export function NoteList({
                     value: tag.id,
                   }))}
                   onChange={tags => {
-                    setSelectedTags(
+                    onSelectedTagsChange(
                       tags.map(tag => ({
                         label: tag.label,
                         id: tag.value,
@@ -172,18 +207,8 @@ export function NoteList({
       {notes.length === 0 ? (
         <section className="empty-state" aria-label="Empty notes state">
           <div className="empty-state-inner">
-            <h2 className="empty-state-title">No notes yet</h2>
-            <p className="empty-state-copy">
-              Write Markdown notes, organize them with tags, and request
-              on-demand summaries. Notes stay in this browser.
-            </p>
-            <Link
-              to="/new"
-              state={{ initialTitle: title, initialTags: selectedTags }}
-              className="btn btn-primary"
-            >
-              Create first note
-            </Link>
+            <h2 className="empty-state-title">{EMPTY_TITLES[view]}</h2>
+            <p className="empty-state-copy mb-0">{EMPTY_DESCRIPTIONS[view]}</p>
           </div>
         </section>
       ) : filteredNotes.length === 0 ? (
@@ -193,73 +218,99 @@ export function NoteList({
             <p className="empty-state-copy">
               No notes match your current title or tag filters.
             </p>
-            <Stack
-              direction="horizontal"
-              gap={2}
-              className="justify-content-center"
+            <Button
+              type="button"
+              variant="outline-secondary"
+              onClick={() => {
+                setTitle("")
+                onSelectedTagsChange([])
+              }}
             >
-              <Button
-                type="button"
-                variant="outline-secondary"
-                onClick={() => {
-                  setTitle("")
-                  setSelectedTags([])
-                }}
-              >
-                Clear filters
-              </Button>
-              <Link
-                to="/new"
-                state={{ initialTitle: title, initialTags: selectedTags }}
-                className="btn btn-primary"
-              >
-                Create from filters
-              </Link>
-            </Stack>
+              Clear filters
+            </Button>
           </div>
         </section>
       ) : (
         <section aria-label="Notes list">
-          <Row xs={1} sm={2} lg={3} className="g-3">
+          <div className="notes-grid">
             {filteredNotes.map(note => (
-              <Col key={note.id}>
-                <NoteCard
-                  id={note.id}
-                  title={note.title}
-                  tags={note.tags}
-                  markdown={note.markdown}
-                />
-              </Col>
+              <NoteCard
+                key={note.id}
+                {...note}
+                onToggleFavorite={onToggleFavorite}
+                onRestoreNote={onRestoreNote}
+                onPermanentDeleteNote={onPermanentDeleteNote}
+              />
             ))}
-          </Row>
+          </div>
         </section>
       )}
-
-      <EditTagsModal
-        onUpdateTag={onUpdateTag}
-        onDeleteTag={onDeleteTag}
-        show={editTagsModalIsOpen}
-        handleClose={() => setEditTagsModalIsOpen(false)}
-        availableTags={availableTags}
-      />
     </>
   )
 }
 
-function NoteCard({ id, title, tags, markdown }: SimplifiedNote) {
+type NoteCardProps = SimplifiedNote & {
+  onToggleFavorite: (id: string) => void
+  onRestoreNote: (id: string) => void
+  onPermanentDeleteNote: (id: string) => void
+}
+
+function NoteCard({
+  id,
+  title,
+  tags,
+  markdown,
+  isFavorite,
+  isDeleted,
+  onToggleFavorite,
+  onRestoreNote,
+  onPermanentDeleteNote,
+}: NoteCardProps) {
   const excerpt = toPlainExcerpt(markdown)
 
   return (
-    <article className="h-100">
-      <Link to={`/${id}`} className={styles.card}>
-        <div>
-          <h2 className={styles.cardTitle}>{title}</h2>
-          {excerpt.length > 0 ? (
-            <p className={styles.cardExcerpt}>{excerpt}</p>
-          ) : (
-            <p className={styles.cardEmptyExcerpt}>No body content</p>
+    <article className={styles.card}>
+      <div>
+        <div className={styles.cardHeader}>
+          <h2 className={styles.cardTitle}>
+            <Link to={`/${id}`} className={styles.cardLink}>
+              {title}
+            </Link>
+          </h2>
+          {!isDeleted && (
+            <button
+              type="button"
+              className={`${styles.favBtn} ${isFavorite ? styles.favBtnActive : ""}`}
+              aria-label={
+                isFavorite ? "Remove from favourites" : "Add to favourites"
+              }
+              aria-pressed={isFavorite}
+              onClick={() => onToggleFavorite(id)}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill={isFavorite ? "currentColor" : "none"}
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </button>
           )}
         </div>
+        {excerpt.length > 0 ? (
+          <p className={styles.cardExcerpt}>{excerpt}</p>
+        ) : (
+          <p className={styles.cardEmptyExcerpt}>No body content</p>
+        )}
+      </div>
+
+      <div>
         {tags.length > 0 && (
           <div className={styles.cardTags}>
             {tags.map(tag => (
@@ -269,12 +320,33 @@ function NoteCard({ id, title, tags, markdown }: SimplifiedNote) {
             ))}
           </div>
         )}
-      </Link>
+
+        {isDeleted && (
+          <div className={styles.cardActions}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline-secondary"
+              onClick={() => onRestoreNote(id)}
+            >
+              Restore
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline-danger"
+              onClick={() => onPermanentDeleteNote(id)}
+            >
+              Delete forever
+            </Button>
+          </div>
+        )}
+      </div>
     </article>
   )
 }
 
-function EditTagsModal({
+export function EditTagsModal({
   availableTags,
   handleClose,
   show,

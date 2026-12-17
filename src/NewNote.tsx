@@ -35,7 +35,7 @@ export function NewNote({ onSubmit, onAddTag, availableTags }: NewNoteProps) {
       : []
 
   return (
-    <>
+    <div className="focused-view">
       <h1 className="mb-4">New Note</h1>
       <NoteForm
         title={initialTitle}
@@ -44,6 +44,6 @@ export function NewNote({ onSubmit, onAddTag, availableTags }: NewNoteProps) {
         onAddTag={onAddTag}
         availableTags={availableTags}
       />
-    </>
+    </div>
   )
 }
