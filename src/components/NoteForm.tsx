@@ -2,9 +2,9 @@ import { type FormEvent, useRef, useState } from "react"
 import { Button, Col, Form, Row, Stack } from "react-bootstrap"
 import { Link, useNavigate } from "react-router-dom"
 import CreatableReactSelect from "react-select/creatable"
-import type { NoteData, Tag } from "./App"
-import { v4 as uuidV4 } from "uuid"
-import { selectStyles, selectTheme } from "./selectTheme"
+import { selectStyles, selectTheme } from "../styles/selectTheme"
+import type { NoteData, Tag } from "../types/note"
+import { resolveOrCreateTag } from "../utils/tags"
 
 type NoteFormProps = {
   onSubmit: (data: NoteData) => void
@@ -26,29 +26,30 @@ export function NoteForm({
   const navigate = useNavigate()
 
   function handleCreateTag(label: string) {
-    const normalizedLabel = label.trim()
-    if (normalizedLabel.length === 0) return
+    const resolved = resolveOrCreateTag(label, availableTags)
+    if (!resolved) return
 
-    const existingTag = availableTags.find(
-      tag => tag.label.trim().toLowerCase() === normalizedLabel.toLowerCase(),
-    )
-    const tag = existingTag ?? { id: uuidV4(), label: normalizedLabel }
-
-    if (existingTag == null) {
-      onAddTag(tag)
+    if (resolved.isNew) {
+      onAddTag(resolved.tag)
     }
 
     setSelectedTags(prev =>
-      prev.some(selected => selected.id === tag.id) ? prev : [...prev, tag],
+      prev.some(selected => selected.id === resolved.tag.id)
+        ? prev
+        : [...prev, resolved.tag],
     )
   }
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
 
+    const nextTitle = titleRef.current?.value.trim() ?? ""
+    const nextMarkdown = markdownRef.current?.value ?? ""
+    if (nextTitle.length === 0) return
+
     onSubmit({
-      title: titleRef.current!.value,
-      markdown: markdownRef.current!.value,
+      title: nextTitle,
+      markdown: nextMarkdown,
       tags: selectedTags,
     })
 
@@ -87,11 +88,11 @@ export function NoteForm({
                   label: tag.label,
                   value: tag.id,
                 }))}
-                onChange={tags => {
+                onChange={next => {
                   setSelectedTags(
-                    tags.map(tag => ({
-                      label: tag.label,
-                      id: tag.value,
+                    next.map(option => ({
+                      label: option.label,
+                      id: option.value,
                     })),
                   )
                 }}

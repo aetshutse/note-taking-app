@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Button, Spinner } from "react-bootstrap"
 import ReactMarkdown from "react-markdown"
-import type { Note } from "./App"
+import type { Note } from "../types/note"
 
 type NoteSummaryProps = {
   note: Note
@@ -22,6 +22,7 @@ export function NoteSummary({ note }: NoteSummaryProps) {
   }, [note.id])
 
   async function handleSummarize() {
+    controllerRef.current?.abort()
     const controller = new AbortController()
     controllerRef.current = controller
     setIsLoading(true)
