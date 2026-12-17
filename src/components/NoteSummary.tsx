@@ -41,7 +41,11 @@ export function NoteSummary({ note }: NoteSummaryProps) {
       try {
         payload = await response.json()
       } catch {
-        setError("The summarization service returned an invalid response.")
+        setError(
+          response.ok
+            ? "The summarization service returned an invalid response."
+            : `Could not reach the summarization API (HTTP ${response.status}). Make sure the backend server is running.`,
+        )
         return
       }
 
