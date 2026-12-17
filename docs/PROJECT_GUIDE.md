@@ -89,13 +89,17 @@ Vite, TypeScript, React's Vite plugin, the React Compiler plugin, ESLint, and th
 - `src/NoteForm.tsx`: shared create/edit form for title, Markdown body, and tags.
 - `src/NewNote.tsx`: new-note screen using `NoteForm`.
 - `src/NoteLayout.tsx`: finds a note from the URL ID, redirects if it does not exist, and shares the note with its child route.
-- `src/Note.tsx`: note detail screen, Markdown rendering, and Edit/Delete/Back controls.
+- `src/Note.tsx`: note detail screen, Markdown rendering, summary section, and Edit/Delete/Back controls.
+- `src/NoteSummary.tsx`: user-triggered AI summary panel, privacy disclosure, `AbortController` cancellation, and summary Markdown rendering.
 - `src/EditNote.tsx`: edit screen; loads the note from `NoteLayout` and passes its existing values into `NoteForm`.
 - `src/NoteList.module.css`: local styles for note cards.
+- `src/theme.css`: green Bootstrap CSS custom property overrides.
+- `src/selectTheme.ts`: matching green color overrides for `react-select` controls.
 - `server/app.js`: defines the Express API routes and, in production, serves the built frontend with a browser-route fallback.
 - `server/index.js`: validates the port and starts the API and frontend listener.
 - `server/ai.js`: validates provider configuration and requests a note summary from the model.
 - `server/*.test.js`: API and mocked provider tests.
+- `render.yaml`: Render Blueprint definition for deploying the single-service Node.js production build.
 - `npm start`: runs the production Express server, which serves `dist` and the API from one origin.
 
 ## Page Routes
@@ -129,6 +133,18 @@ import type { NoteData, Tag } from "./App"
 ```
 
 For a mixed import, use `type` on the type name or split the type and runtime imports. Without this, TypeScript can report that a type must be imported using a type-only import.
+
+## Deploy To Render
+
+This repository includes a Render Blueprint in `render.yaml` (`npm ci && npm run build` for the build command, `npm start` for the start command, and `/api/health` as the health check path). To deploy:
+
+1. Push the repository to GitHub and sign in to Render.
+2. Create a new **Blueprint Instance** and select the repository and branch.
+3. Review the `note-taking-app` web service configured by `render.yaml` (configured on the `free` plan, which spins down while idle).
+4. Enter values for the unsynced environment variables `AI_KEY` and `AI_MODEL`. `AI_URL` defaults to `https://api.groq.com/openai/v1` in `render.yaml`; change it if using another OpenAI-compatible provider.
+5. Confirm creation and wait for the build and deployment to complete.
+6. Verify `/api/health`, load `/`, refresh a nested route such as `/<note-id>`, and test **Summarize note** on a sample note.
+7. Inspect Render deploy logs if build or runtime errors occur. Never commit provider keys or place them in frontend variables.
 
 ## Troubleshooting
 
