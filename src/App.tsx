@@ -2,7 +2,7 @@ import "bootstrap/dist/css/bootstrap.min.css"
 import "./theme.css"
 import { useMemo } from "react"
 import { Container } from "react-bootstrap"
-import { Routes, Route, Navigate } from "react-router-dom"
+import { Routes, Route, Navigate, Link } from "react-router-dom"
 import { NewNote } from "./NewNote"
 import { useLocalStorage } from "./useLocalStorage"
 import { v4 as uuidV4 } from "uuid"
@@ -96,46 +96,59 @@ function App() {
   }
 
   return (
-    <Container className="my-4">
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <NoteList
-              notes={notesWithTags}
-              availableTags={tags}
-              onAddTag={addTag}
-              onUpdateTag={updateTag}
-              onDeleteTag={deleteTag}
+    <div className="app-shell">
+      <header className="app-header">
+        <Container className="app-container d-flex align-items-center justify-content-between">
+          <Link to="/" className="app-brand">
+            <span className="app-brand-mark" aria-hidden="true" />
+            <span>Notes</span>
+          </Link>
+          <span className="mono-meta">Local workspace</span>
+        </Container>
+      </header>
+      <main className="flex-grow-1">
+        <Container className="app-container py-4">
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <NoteList
+                  notes={notesWithTags}
+                  availableTags={tags}
+                  onAddTag={addTag}
+                  onUpdateTag={updateTag}
+                  onDeleteTag={deleteTag}
+                />
+              }
             />
-          }
-        />
-        <Route
-          path="/new"
-          element={
-            <NewNote
-              onSubmit={onCreateNote}
-              onAddTag={addTag}
-              availableTags={tags}
+            <Route
+              path="/new"
+              element={
+                <NewNote
+                  onSubmit={onCreateNote}
+                  onAddTag={addTag}
+                  availableTags={tags}
+                />
+              }
             />
-          }
-        />
-        <Route path="/:id" element={<NoteLayout notes={notesWithTags} />}>
-          <Route index element={<Note onDelete={onDeleteNote} />} />
-          <Route
-            path="edit"
-            element={
-              <EditNote
-                onSubmit={onUpdateNote}
-                onAddTag={addTag}
-                availableTags={tags}
+            <Route path="/:id" element={<NoteLayout notes={notesWithTags} />}>
+              <Route index element={<Note onDelete={onDeleteNote} />} />
+              <Route
+                path="edit"
+                element={
+                  <EditNote
+                    onSubmit={onUpdateNote}
+                    onAddTag={addTag}
+                    availableTags={tags}
+                  />
+                }
               />
-            }
-          />
-        </Route>
-        <Route path="*" element={<Navigate to="/" />} />
-      </Routes>
-    </Container>
+            </Route>
+            <Route path="*" element={<Navigate to="/" />} />
+          </Routes>
+        </Container>
+      </main>
+    </div>
   )
 }
 

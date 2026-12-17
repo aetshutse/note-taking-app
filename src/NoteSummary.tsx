@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Alert, Button, Spinner } from "react-bootstrap"
+import { Button, Spinner } from "react-bootstrap"
 import ReactMarkdown from "react-markdown"
 import type { Note } from "./App"
 
@@ -79,55 +79,75 @@ export function NoteSummary({ note }: NoteSummaryProps) {
 
   return (
     <section className="mb-4" aria-label="AI note summary">
-      <Alert variant="light" className="border" role="note">
-        <p className="mb-3">
-          When you choose to summarize, this note's title and content will be
-          sent to the configured external AI provider. The summary is not saved
-          to your note.
-        </p>
-        <Button
-          type="button"
-          variant="primary"
-          onClick={handleSummarize}
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <>
-              <Spinner
-                as="span"
-                animation="border"
-                size="sm"
-                aria-hidden="true"
-                className="me-2"
-              />
-              Summarizing...
-            </>
-          ) : (
-            "Summarize note"
-          )}
-        </Button>
-      </Alert>
+      <div className="summary-panel" role="note">
+        <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+          <div>
+            <div className="mono-meta mb-1">ON-DEMAND SUMMARY</div>
+            <p
+              className="mb-0"
+              style={{ fontSize: "0.84375rem", color: "var(--text-secondary)" }}
+            >
+              Sends this note&apos;s title and Markdown to the configured AI
+              provider. Summaries are not saved to the note.
+            </p>
+          </div>
+          <div className="flex-shrink-0">
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={handleSummarize}
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <Spinner
+                    as="span"
+                    animation="border"
+                    size="sm"
+                    aria-hidden="true"
+                  />
+                  <span>Summarizing...</span>
+                </>
+              ) : (
+                "Summarize note"
+              )}
+            </Button>
+          </div>
+        </div>
 
-      {isLoading && (
-        <p role="status" aria-live="polite">
-          Generating a summary...
-        </p>
-      )}
-      {error && (
-        <Alert variant="danger" role="alert">
-          {error}
-        </Alert>
-      )}
-      {summary && (
-        <Alert variant="success" role="status" aria-live="polite">
-          <Alert.Heading as="h2" className="h5">
-            AI-generated summary
-          </Alert.Heading>
-          <p className="mb-0">Review this summary before using it.</p>
-          <hr />
-          <ReactMarkdown>{summary}</ReactMarkdown>
-        </Alert>
-      )}
+        {isLoading && (
+          <div
+            className="summary-output"
+            role="status"
+            aria-live="polite"
+            aria-label="Generating summary"
+          >
+            <div className="mono-meta mb-2">Generating summary...</div>
+            <div className="skeleton-line" />
+            <div className="skeleton-line" />
+            <div className="skeleton-line" />
+          </div>
+        )}
+
+        {error && (
+          <div className="summary-error" role="alert">
+            {error}
+          </div>
+        )}
+
+        {summary && (
+          <div className="summary-output" role="status" aria-live="polite">
+            <div className="d-flex align-items-baseline justify-content-between gap-2 mb-2">
+              <h2 className="h6 mb-0">Summary</h2>
+              <span className="mono-meta">Generated · Review before use</span>
+            </div>
+            <div className="note-prose">
+              <ReactMarkdown>{summary}</ReactMarkdown>
+            </div>
+          </div>
+        )}
+      </div>
     </section>
   )
 }

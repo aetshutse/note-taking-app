@@ -1,4 +1,4 @@
-import { Badge, Button, Col, Row, Stack } from "react-bootstrap"
+import { Button, Col, Row, Stack } from "react-bootstrap"
 import { Link, useNavigate } from "react-router-dom"
 import { useNote } from "./NoteLayout"
 import ReactMarkdown from "react-markdown"
@@ -13,26 +13,27 @@ export function Note({ onDelete }: NoteProps) {
   const navigate = useNavigate()
 
   return (
-    <>
-      <Row className="align-items-center mb-4">
+    <article>
+      <Row className="align-items-start justify-content-between mb-4 g-3">
         <Col>
-          <h1>{note.title}</h1>
+          <h1 className="mb-2">{note.title}</h1>
           {note.tags.length > 0 && (
-            <Stack gap={1} direction="horizontal" className="flex-wrap">
+            <div className="d-flex flex-wrap gap-2">
               {note.tags.map(tag => (
-                <Badge className="text-truncate" key={tag.id}>
+                <span className="tag-badge" key={tag.id}>
                   {tag.label}
-                </Badge>
+                </span>
               ))}
-            </Stack>
+            </div>
           )}
         </Col>
         <Col xs="auto">
           <Stack gap={2} direction="horizontal">
-            <Link to={`/${note.id}/edit`}>
-              <Button variant="primary">Edit</Button>
+            <Link to={`/${note.id}/edit`} className="btn btn-primary">
+              Edit
             </Link>
             <Button
+              type="button"
               onClick={() => {
                 onDelete(note.id)
                 navigate("/")
@@ -41,14 +42,20 @@ export function Note({ onDelete }: NoteProps) {
             >
               Delete
             </Button>
-            <Link to="/">
-              <Button variant="outline-secondary">Back</Button>
+            <Link to="/" className="btn btn-outline-secondary">
+              Back
             </Link>
           </Stack>
         </Col>
       </Row>
+
       <NoteSummary key={note.id} note={note} />
-      <ReactMarkdown>{note.markdown}</ReactMarkdown>
-    </>
+
+      <div className="note-reading-surface">
+        <div className="note-prose">
+          <ReactMarkdown>{note.markdown}</ReactMarkdown>
+        </div>
+      </div>
+    </article>
   )
 }
