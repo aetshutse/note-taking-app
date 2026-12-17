@@ -81,46 +81,56 @@ Vite, TypeScript, React's Vite plugin, the React Compiler plugin, ESLint, and th
 
 ## Source Map
 
-- `index.html`: HTML shell and the `root` element React mounts into.
-- `src/main.tsx`: mounts React and wraps the app in `BrowserRouter` so routes work.
-- `src/App.tsx`: defines the `Note`, `RawNote`, `RawNoteData`, `NoteData`, and `Tag` types; owns note/tag state; connects routes to screens; implements create, update, and delete operations.
-- `src/useLocalStorage.ts`: a reusable hook that reads a value from local storage at startup and writes it when the value changes.
-- `src/NoteList.tsx`: home screen, title/tag filters, note cards, and the tag-edit modal.
-- `src/NoteForm.tsx`: shared create/edit form for title, Markdown body, and tags.
-- `src/NewNote.tsx`: new-note screen using `NoteForm`.
-- `src/NoteLayout.tsx`: finds a note from the URL ID, redirects if it does not exist, and shares the note with its child route.
-- `src/Note.tsx`: note detail screen, Markdown rendering, summary section, and Edit/Delete/Back controls.
-- `src/NoteSummary.tsx`: user-triggered AI summary panel, privacy disclosure, `AbortController` cancellation, and summary Markdown rendering.
-- `src/EditNote.tsx`: edit screen; loads the note from `NoteLayout` and passes its existing values into `NoteForm`.
-- `src/NoteList.module.css`: local styles for note cards.
-- `src/theme.css`: green Bootstrap CSS custom property overrides.
-- `src/selectTheme.ts`: matching green color overrides for `react-select` controls.
-- `server/app.js`: defines the Express API routes and, in production, serves the built frontend with a browser-route fallback.
-- `server/index.js`: validates the port and starts the API and frontend listener.
-- `server/ai.js`: validates provider configuration and requests a note summary from the model.
-- `server/*.test.js`: API and mocked provider tests.
+- `index.html`: HTML shell, favicon link, Google Fonts links, and the `root` element React mounts into.
+- `public/favicon.png`: optimized browser tab icon served from `/favicon.png`.
+- `src/main.tsx`: mounts React and wraps the app in `BrowserRouter` so client routes work.
+- `src/App.tsx`: top-level composition root connecting `useNotesStore`, the workspace header and sidebar, the tag modal, and React Router routes.
+- `src/types/note.ts`: canonical TypeScript types (`Note`, `RawNote`, `RawNoteData`, `NoteData`, `Tag`, and `NoteView`).
+- `src/hooks/useLocalStorage.ts`: reusable hook that safely reads/parses JSON from `localStorage` at startup and persists updates.
+- `src/hooks/useNotesStore.ts`: owns `NOTES` and `TAGS` persistence, derives `activeNotes`, `favouriteNotes`, and `deletedNotes`, and exposes note/tag mutations.
+- `src/utils/tags.ts`: case-insensitive tag lookup and creation helper shared across filters and forms.
+- `src/utils/markdown.ts`: plain-text excerpt stripper for note cards.
+- `src/components/AppHeader.tsx`: edge-to-edge workspace header with brand logo, mobile sidebar toggle, and active note/tag counts.
+- `src/components/AppSidebar.tsx`: left workspace navigation rail for All Notes, Favourite Notes, and Deleted Notes.
+- `src/components/NoteCard.tsx` & `src/components/NoteCard.module.css`: note preview card with favourite toggle and deleted-note restore/permanent-delete actions.
+- `src/components/EditTagsModal.tsx`: modal for renaming and deleting tags globally.
+- `src/components/NoteForm.tsx`: shared create/edit form for title, Markdown body, and tags.
+- `src/components/NoteSummary.tsx`: user-triggered AI summary panel, privacy disclosure, `AbortController` cancellation, loading skeleton, and Markdown summary output.
+- `src/components/StarIcon.tsx`: shared SVG star icon component.
+- `src/pages/NotesListPage.tsx`: list and search/tag filter screen powering All Notes, Favourite Notes, and Deleted Notes.
+- `src/pages/NewNotePage.tsx`: new-note screen that parses optional prefill state from active filters and renders `NoteForm`.
+- `src/pages/NoteLayout.tsx` & `src/pages/useNote.ts`: resolves a note from the URL `:id` parameter, redirects to `/` if missing, and shares it via outlet context.
+- `src/pages/NoteDetailPage.tsx`: note reading view, Markdown prose container, AI summary panel, and Favourite/Edit/Delete/Restore controls.
+- `src/pages/EditNotePage.tsx`: edit screen loading the active note from `useNote()` into `NoteForm`.
+- `src/styles/theme.css` & `src/styles/selectTheme.ts`: design system CSS tokens, layout styles, and matching `react-select` styles.
+- `src/assets/icons/*.png`: optimized transparent brand logo and sidebar navigation icons.
+- `server/app.js`: defines Express API routes, JSON 404 handling for unknown `/api` paths, and production static/SPA serving.
+- `server/index.js`: validates `PORT`, configures API-only vs. full-stack serving, and handles graceful `SIGINT`/`SIGTERM` shutdown.
+- `server/ai.js`: validates trimmed provider configuration and requests a note summary from the OpenAI-compatible model.
+- `server/*.test.js`: API and mocked provider integration tests.
 - `render.yaml`: Render Blueprint definition for deploying the single-service Node.js production build.
-- `npm start`: runs the production Express server, which serves `dist` and the API from one origin.
 
 ## Page Routes
 
-- `/`: note list and search/filter controls.
-- `/new`: create a note.
-- `/:id`: view one note.
-- `/:id/edit`: edit one note.
-- Any unmatched path redirects to `/`.
+- `/`: All Notes list, title/tag filters, **New Note**, and **Edit Tags** controls.
+- `/favourites`: Favourite Notes list and title/tag filters.
+- `/deleted`: Deleted Notes list, title/tag filters, and **Empty Deleted** control.
+- `/new`: create a note (optionally prefilled from active title/tag filters).
+- `/:id`: view one note (with AI summary and Edit/Favourite/Delete controls for active notes, or Restore/Delete forever for deleted notes).
+- `/:id/edit`: edit an active note (deleted notes redirect to `/:id`).
+- Any unmatched browser path redirects to `/`.
 - `GET /api/health`: API health check, available directly on port `3001` and through Vite's `/api` proxy.
 - `POST /api/summarize`: accepts a JSON `title` and `markdown`, then returns `{ "summary": "..." }`. The endpoint validates input, limits request size and frequency, and does not persist note content.
 
-`BrowserRouter` uses the browser URL for navigation. `NoteLayout` is the parent route for `/:id` and provides the matching note as outlet context to the detail and edit screens.
+`BrowserRouter` uses the browser URL for navigation. `NoteLayout` is the parent route for `/:id` and provides the matching note via `useNote()` to `NoteDetailPage` and `EditNotePage`.
 
-When started with `npm start`, Express serves `dist` and falls back to `index.html` for browser routes, so direct navigation and refreshes continue to work. Unknown `/api` paths return JSON 404 responses instead of the frontend shell.
+When started with `npm start`, Express serves `dist` and falls back to `index.html` for browser routes, so direct navigation and refreshes continue to work. Unknown `/api` paths return JSON 404 responses in both development and production.
 
 ## Data And User Actions
 
-`App` stores two arrays under local-storage keys `NOTES` and `TAGS`. A tag has an `id` and `label`. A stored raw note has an `id`, `title`, `markdown`, and `tagIds`. The screen-facing `Note` instead has full `Tag` objects. `App` derives those full tags by matching each note's `tagIds` to the tag array.
+`useNotesStore` stores two arrays under local-storage keys `NOTES` and `TAGS`. A tag has an `id` and `label`. A stored raw note has an `id`, `title`, `markdown`, `tagIds`, and optional `isFavorite` and `isDeleted` flags. The UI-facing `Note` resolves full `Tag` objects via a `Map` lookup over `TAGS`.
 
-Creating a note generates a UUID and stores the note's selected tag IDs. Editing replaces that note's title, Markdown, and tag IDs. Deleting removes the note and returns to `/`. Creating a tag adds it to the shared tag list; renaming and deleting tags are handled by the tag modal. The home screen filters titles case-insensitively and shows notes matching the selected tags.
+Creating a note generates a UUID and stores its selected tag IDs. Editing replaces that note's title, Markdown, and tag IDs. Favouriting pins an active note into `/favourites` while keeping it visible in All Notes. Deleting an active note soft-deletes it (`isDeleted: true`) into `/deleted`, where it can be restored or permanently removed. Creating a tag deduplicates labels case-insensitively; renaming updates the shared tag record, and deleting a tag removes it from `TAGS` and strips its ID from stored notes.
 
 Because data is local to the browser, clearing site storage or using another browser profile may make notes appear missing. That does not mean the source files were deleted. There is currently no export, backup, or cloud synchronization feature.
 
@@ -129,7 +139,7 @@ Because data is local to the browser, clearing site storage or using another bro
 `tsconfig.app.json` sets `verbatimModuleSyntax` to `true`. When an imported symbol is used only as a TypeScript type, mark the import as type-only, for example:
 
 ```ts
-import type { NoteData, Tag } from "./App"
+import type { NoteData, Tag } from "../types/note"
 ```
 
 For a mixed import, use `type` on the type name or split the type and runtime imports. Without this, TypeScript can report that a type must be imported using a type-only import.

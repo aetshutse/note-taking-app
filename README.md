@@ -10,15 +10,15 @@ A browser-based Markdown note-taking application built with React, TypeScript, V
 
 ## Key Features
 
-- **Markdown Note Authoring & Rendering:** Create, view, edit, and delete notes rendered from Markdown via `react-markdown`, with client-side routes for `/`, `/new`, `/:id`, and `/:id/edit`.
-- **Normalized Tag Management:** Create case-insensitively deduplicated tags inline from filters or forms, and rename or delete tags globally through a modal without orphaned tag records on notes.
-- **Multi-Criteria Filtering & Prefill:** Filter notes by case-insensitive title substring and required multi-tag intersection; clicking **Create** carries active filter values into `/new` via router state.
+- **Markdown Note Authoring & Lifecycle:** Create, view, edit, favourite, soft-delete, restore, and permanently delete Markdown notes rendered via `react-markdown`, with client-side routes for `/`, `/favourites`, `/deleted`, `/new`, `/:id`, and `/:id/edit`.
+- **Normalized Tag Management:** Create case-insensitively deduplicated tags inline from filters or forms, and rename or delete tags globally through a modal while cleaning removed tag IDs from stored notes.
+- **Multi-Criteria Filtering & Prefill:** Filter notes by case-insensitive title substring and required multi-tag intersection; clicking **New Note** carries active filter values into `/new` via router state.
 - **Opt-In Server-Proxied AI Summaries:** Request a Markdown summary on any note detail view with an explicit data-sharing notice and automatic `AbortController` cancellation on navigation.
 - **Single-Origin Production Serving:** Express serves compiled Vite static assets (`dist/`) alongside `/api/*` endpoints with SPA history fallback and explicit JSON `404` responses for unknown `/api` paths.
 
 ## Architecture & Tech Stack
 
-Notes and tags are persisted only in browser `localStorage` under normalized `NOTES` (storing `tagIds`) and `TAGS` keys, joined in memory with `useMemo` in `src/App.tsx`. The Express backend is stateless and stores no user notes or generated summaries: it exists to keep `AI_KEY` server-side, enforce JSON payload/field bounds and per-IP rate limits on `POST /api/summarize`, wrap user content in an untrusted-data system prompt, and sanitize upstream provider errors before responding to the browser. See [docs/PROJECT_GUIDE.md](./docs/PROJECT_GUIDE.md) for the full source map and data flow.
+Notes and tags are persisted only in browser `localStorage` under normalized `NOTES` (storing `tagIds`, `isFavorite`, and `isDeleted`) and `TAGS` keys, joined in memory via `useMemo` in `src/hooks/useNotesStore.ts`. The Express backend is stateless and stores no user notes or generated summaries: it exists to keep `AI_KEY` server-side, enforce JSON payload/field bounds and per-IP rate limits on `POST /api/summarize`, wrap user content in an untrusted-data system prompt, and sanitize upstream provider errors before responding to the browser. See [docs/PROJECT_GUIDE.md](./docs/PROJECT_GUIDE.md) for the full source map and data flow.
 
 - **Frontend / UI:** React 19, TypeScript 6, Vite 8 (with `babel-plugin-react-compiler`), React Router 7, Bootstrap 5 / React-Bootstrap, `react-markdown`, `react-select`
 - **Backend / Core:** Node.js (`>=22.12.0`), Express 5, `express-rate-limit`
@@ -72,8 +72,8 @@ Notes and tags are persisted only in browser `localStorage` under normalized `NO
 
 ## Checks & Testing
 
-- `npm test` — Runs `node --test server/*.test.js` using local dependency injection (`server/app.test.js`) and a loopback `node:http` mock OpenAI server (`server/ai.test.js`) to verify validation bounds, `400`/`413`/`429`/`502`/`503` error handling, Bearer auth headers, and the prompt-injection system message without live API keys or paid requests.
-- `npm run lint` — Runs ESLint 10 across `.ts` and `.tsx` files (`@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`).
+- `npm test` — Runs `node --test server/*.test.js` using local dependency injection (`server/app.test.js`) and a loopback `node:http` mock OpenAI server (`server/ai.test.js`) to verify health/404 routes, validation bounds, `400`/`413`/`429`/`502`/`503` error handling, Bearer auth headers, and the prompt-injection system message without live API keys or paid requests.
+- `npm run lint` — Runs ESLint 10 across frontend `.ts`/`.tsx` modules and backend `server/**/*.js` files (`@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`).
 - `npm run build` — Runs `tsc -b` (`verbatimModuleSyntax` type-checking) followed by `vite build` into `dist/`.
 
 ## Deployment
@@ -91,5 +91,5 @@ Configured for single-service Node.js deployment via [`render.yaml`](./render.ya
 
 Licensed under the [MIT License](./LICENSE).
 
-- `Copyright (c) 2026 aetshutse (Backend Architecture & AI Integration)` — Express 5 API, server-side OpenAI-compatible summarization with validation/rate-limiting/prompt boundaries, automated Node mock test suite, filter-to-note prefill and inline tag creation, green theme overrides, and single-origin production/Render deployment setup.
+- `Copyright (c) 2026 aetshutse (Backend Architecture & AI Integration)` — Express 5 API, server-side OpenAI-compatible summarization with validation/rate-limiting/prompt boundaries, automated Node mock test suite, full-width workspace layout with favourites and soft-delete views, filter-to-note prefill and inline tag creation, and single-origin production/Render deployment setup.
 - `Copyright (c) 2022 WebDevSimplified (Frontend Foundation)` — Initial React, TypeScript, React Router, Bootstrap, and `localStorage` CRUD note-taking frontend foundation.
