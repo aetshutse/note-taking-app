@@ -24,7 +24,7 @@ npm run dev:server
 npm run dev
 ```
 
-Open the URL printed by Vite (normally `http://localhost:5173`). Keep both terminals open while developing; stop each process with `Ctrl+C`. The API listens on port `3001` by default, or uses the port in the `PORT` environment variable when set (as Render does). Vite proxies `/api` requests to the API. The health endpoint does not require AI credentials. To enable summarization locally, copy `.env.example` to `.env` and set `AI_KEY`, `AI_MODEL`, and optionally `AI_URL`; `.env` is ignored by Git. Never put provider credentials in frontend variables or commit them.
+Open the URL printed by Vite (normally `http://localhost:5173`). Keep both terminals open while developing; stop each process with `Ctrl+C`. The API listens on port `3001` by default, or uses the port in the `PORT` environment variable when set. Vite proxies `/api` requests to the API. The health endpoint does not require AI credentials. To enable summarization locally, copy `.env.example` to `.env` and set `AI_KEY`, `AI_MODEL`, and optionally `AI_URL`; `.env` is ignored by Git. Never put provider credentials in frontend variables or commit them.
 
 Summarization sends only the submitted note title and Markdown to the configured AI provider. The server does not save or log note content. The endpoint is limited to 10 requests per IP address per 15 minutes; this in-memory limit is a basic safeguard, not an account quota.
 
@@ -104,11 +104,12 @@ Vite, TypeScript, React's Vite plugin, the React Compiler plugin, ESLint, and th
 - `src/pages/EditNotePage.tsx`: edit screen loading the active note from `useNote()` into `NoteForm`.
 - `src/styles/theme.css` & `src/styles/selectTheme.ts`: design system CSS tokens, layout styles, and matching `react-select` styles.
 - `src/assets/icons/*.png`: optimized transparent brand logo and sidebar navigation icons.
-- `server/app.js`: defines Express API routes, JSON 404 handling for unknown `/api` paths, and production static/SPA serving.
-- `server/index.js`: validates `PORT`, configures API-only vs. full-stack serving, and handles graceful `SIGINT`/`SIGTERM` shutdown.
+- `api/index.js`: Vercel Node.js serverless function entry point wrapping `createApp()`.
+- `server/app.js`: defines Express API routes, JSON 404 handling for unknown `/api` paths, and local `npm start` static/SPA serving.
+- `server/index.js`: validates `PORT`, configures API-only vs. full-stack serving for local Node execution, and handles graceful `SIGINT`/`SIGTERM` shutdown.
 - `server/ai.js`: validates trimmed provider configuration and requests a note summary from the OpenAI-compatible model.
-- `server/*.test.js`: API and mocked provider integration tests.
-- `render.yaml`: Render Blueprint definition for deploying the single-service Node.js production build.
+- `server/*.test.js`: API, Vercel serverless handler, and mocked provider integration tests.
+- `vercel.json`: Vercel build and rewrite configuration serving `dist/` from the Edge CDN, routing `/api/*` to `api/index.js`, and falling back browser routes to `/index.html`.
 
 ## Page Routes
 
@@ -144,17 +145,20 @@ import type { NoteData, Tag } from "../types/note"
 
 For a mixed import, use `type` on the type name or split the type and runtime imports. Without this, TypeScript can report that a type must be imported using a type-only import.
 
-## Deploy To Render
+## Deploy To Vercel
 
-This repository includes a Render Blueprint in `render.yaml` (`npm ci && npm run build` for the build command, `npm start` for the start command, and `/api/health` as the health check path). To deploy:
+This repository is configured for Vercel via `vercel.json` and `api/index.js`. Static Vite assets (`dist/`) deploy to Vercel's Edge CDN with zero cold start, while `/api/*` endpoints run as a Node.js serverless function. To deploy:
 
-1. Push the repository to GitHub and sign in to Render.
-2. Create a new **Blueprint Instance** and select the repository and branch.
-3. Review the `note-taking-app` web service configured by `render.yaml` (configured on the `free` plan, which spins down while idle).
-4. Enter values for the unsynced environment variables `AI_KEY` and `AI_MODEL`. `AI_URL` defaults to `https://api.groq.com/openai/v1` in `render.yaml`; change it if using another OpenAI-compatible provider.
-5. Confirm creation and wait for the build and deployment to complete.
-6. Verify `/api/health`, load `/`, refresh a nested route such as `/<note-id>`, and test **Summarize note** on a sample note.
-7. Inspect Render deploy logs if build or runtime errors occur. Never commit provider keys or place them in frontend variables.
+1. Push all commits to GitHub and sign in at `https://vercel.com`.
+2. Click **Add New... → Project** and import the `note-taking-app` GitHub repository.
+3. Confirm Vercel detects the **Vite** framework preset (`npm run build` build command and `dist` output directory from `vercel.json`).
+4. Expand **Environment Variables** and add:
+   - `AI_KEY`: your Groq (or OpenAI-compatible) secret API key.
+   - `AI_MODEL`: your target model ID (for example, `openai/gpt-oss-20b`).
+   - `AI_URL` *(optional)*: defaults to `https://api.groq.com/openai/v1` when omitted.
+5. Click **Deploy** and wait for the build to complete.
+6. Verify `/`, refresh client routes (`/favourites`, `/deleted`, and `/<note-id>`), check `/api/health` (`{"status":"ok"}`), and test **Summarize note** on a sample note.
+7. Never commit `.env` or expose `AI_KEY` in `VITE_*` frontend variables.
 
 ## Troubleshooting
 

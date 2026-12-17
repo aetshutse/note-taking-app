@@ -72,18 +72,18 @@ Notes and tags are persisted only in browser `localStorage` under normalized `NO
 
 ## Checks & Testing
 
-- `npm test` — Runs `node --test server/*.test.js` using local dependency injection (`server/app.test.js`) and a loopback `node:http` mock OpenAI server (`server/ai.test.js`) to verify health/404 routes, validation bounds, `400`/`413`/`429`/`502`/`503` error handling, Bearer auth headers, and the prompt-injection system message without live API keys or paid requests.
-- `npm run lint` — Runs ESLint 10 across frontend `.ts`/`.tsx` modules and backend `server/**/*.js` files (`@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`).
+- `npm test` — Runs `node --test server/*.test.js` using local dependency injection (`server/app.test.js`), a serverless handler harness (`server/vercel.test.js`), and a loopback `node:http` mock OpenAI server (`server/ai.test.js`) to verify health/404 routes, validation bounds, `400`/`413`/`429`/`502`/`503` error handling, Bearer auth headers, and the prompt-injection system message without live API keys or paid requests.
+- `npm run lint` — Runs ESLint 10 across frontend `.ts`/`.tsx` modules and backend `server/**/*.js` / `api/**/*.js` files (`@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`).
 - `npm run build` — Runs `tsc -b` (`verbatimModuleSyntax` type-checking) followed by `vite build` into `dist/`.
 
 ## Deployment
 
-Configured for single-service Node.js deployment via [`render.yaml`](./render.yaml) (`buildCommand: npm ci && npm run build`, `startCommand: npm start`, `healthCheckPath: /api/health`). Supply `AI_KEY` and `AI_MODEL` as unsynced host environment variables (`AI_URL` defaults to `https://api.groq.com/openai/v1`, and `PORT` is injected by the host). Step-by-step Render setup instructions are in [docs/PROJECT_GUIDE.md](./docs/PROJECT_GUIDE.md#deploy-to-render).
+Configured for Vercel via [`vercel.json`](./vercel.json) and [`api/index.js`](./api/index.js): compiled Vite static assets (`dist/`) are served directly from Vercel's Edge CDN with SPA route rewrites, while `/api/*` requests (`GET /api/health` and `POST /api/summarize`) execute through the Express Node.js serverless function. Set `AI_KEY` and `AI_MODEL` (plus optional `AI_URL`, defaulting to `https://api.groq.com/openai/v1`) in Vercel Project Environment Variables. Step-by-step setup instructions are in [docs/PROJECT_GUIDE.md](./docs/PROJECT_GUIDE.md#deploy-to-vercel).
 
 ## Limitations & Future Improvements
 
 - **Local-only browser persistence:** Notes and tags live exclusively in `localStorage` with no file export/import or server database, so clearing browser storage loses data and notes do not sync across devices.
-- **Process-local rate limiting:** `express-rate-limit` uses its default in-memory store (`trust proxy: 1`), which resets on server restarts or free-tier spin-downs; horizontal scaling would require an external store such as Redis.
+- **Process-local rate limiting:** `express-rate-limit` uses its default in-memory store (`trust proxy: 1`), which resets across cold serverless instances or server restarts; strict global quotas would require an external store such as Upstash/Redis.
 - **Ephemeral synchronous summaries:** Generated summaries are returned in one non-streaming response and held only in React state rather than streamed over SSE or optionally saved back to the note.
 - **No frontend test suite or CI workflow:** Automated tests currently cover the Express API and OpenAI integration layer only, and checks are run locally rather than enforced via GitHub Actions.
 
@@ -91,5 +91,5 @@ Configured for single-service Node.js deployment via [`render.yaml`](./render.ya
 
 Licensed under the [MIT License](./LICENSE).
 
-- `Copyright (c) 2026 aetshutse (Backend Architecture & AI Integration)` — Express 5 API, server-side OpenAI-compatible summarization with validation/rate-limiting/prompt boundaries, automated Node mock test suite, full-width workspace layout with favourites and soft-delete views, filter-to-note prefill and inline tag creation, and single-origin production/Render deployment setup.
+- `Copyright (c) 2026 aetshutse (Backend Architecture & AI Integration)` — Express 5 API, server-side OpenAI-compatible summarization with validation/rate-limiting/prompt boundaries, automated Node mock test suite, full-width workspace layout with favourites and soft-delete views, filter-to-note prefill and inline tag creation, and Vercel CDN + serverless deployment setup.
 - `Copyright (c) 2022 WebDevSimplified (Frontend Foundation)` — Initial React, TypeScript, React Router, Bootstrap, and `localStorage` CRUD note-taking frontend foundation.
