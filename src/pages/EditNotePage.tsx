@@ -1,17 +1,22 @@
 import { Navigate } from "react-router-dom"
-import type { NoteData, Tag } from "./App"
-import { NoteForm } from "./NoteForm"
-import { useNote } from "./NoteLayout"
+import { NoteForm } from "../components/NoteForm"
+import type { NoteData, Tag } from "../types/note"
+import { useNote } from "./useNote"
 
-type EditNoteProps = {
+type EditNotePageProps = {
   onSubmit: (id: string, data: NoteData) => void
   onAddTag: (tag: Tag) => void
   availableTags: Tag[]
 }
 
-export function EditNote({ onSubmit, onAddTag, availableTags }: EditNoteProps) {
+export function EditNotePage({
+  onSubmit,
+  onAddTag,
+  availableTags,
+}: EditNotePageProps) {
   const note = useNote()
   if (note.isDeleted) return <Navigate to={`/${note.id}`} replace />
+
   return (
     <div className="focused-view">
       <h1 className="mb-4">Edit Note</h1>

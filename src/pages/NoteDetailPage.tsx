@@ -1,22 +1,23 @@
 import { Button, Col, Row, Stack } from "react-bootstrap"
-import { Link, useNavigate } from "react-router-dom"
-import { useNote } from "./NoteLayout"
 import ReactMarkdown from "react-markdown"
-import { NoteSummary } from "./NoteSummary"
+import { Link, useNavigate } from "react-router-dom"
+import { NoteSummary } from "../components/NoteSummary"
+import { StarIcon } from "../components/StarIcon"
+import { useNote } from "./useNote"
 
-type NoteProps = {
+type NoteDetailPageProps = {
   onDelete: (id: string) => void
   onToggleFavorite: (id: string) => void
   onRestore: (id: string) => void
   onPermanentDelete: (id: string) => void
 }
 
-export function Note({
+export function NoteDetailPage({
   onDelete,
   onToggleFavorite,
   onRestore,
   onPermanentDelete,
-}: NoteProps) {
+}: NoteDetailPageProps) {
   const note = useNote()
   const navigate = useNavigate()
 
@@ -26,9 +27,7 @@ export function Note({
         <Col>
           <div className="d-flex align-items-center gap-2 mb-2 flex-wrap">
             <h1 className="mb-0">{note.title}</h1>
-            {note.isDeleted && (
-              <span className="tag-badge">Deleted</span>
-            )}
+            {note.isDeleted && <span className="tag-badge">Deleted</span>}
           </div>
           {note.tags.length > 0 && (
             <div className="d-flex flex-wrap gap-2">
@@ -73,19 +72,7 @@ export function Note({
                   aria-pressed={note.isFavorite}
                   onClick={() => onToggleFavorite(note.id)}
                 >
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill={note.isFavorite ? "currentColor" : "none"}
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                  </svg>
+                  <StarIcon filled={note.isFavorite} size={15} />
                   <span>{note.isFavorite ? "Favourited" : "Favourite"}</span>
                 </Button>
                 <Link to={`/${note.id}/edit`} className="btn btn-primary">
