@@ -2,10 +2,10 @@
 
 A browser-based Markdown note-taking application built with React, TypeScript, Vite, and an Express REST API. It keeps user notes local to the browser while routing on-demand AI summarization requests through a rate-limited server-side proxy so provider credentials never reach the client.
 
-**[Demo](./docs/demo.gif)** · **[Project Guide](./docs/PROJECT_GUIDE.md)**
+**[Demo](./docs/notes-demo.gif)** · **[Project Guide](./docs/PROJECT_GUIDE.md)**
 
 <p align="center">
-  <img src="./docs/demo.gif" alt="Note Taking App demo" width="800" />
+  <img src="./docs/notes-demo.gif" alt="Note Taking App workspace demo" width="640" />
 </p>
 
 ## Key Features
